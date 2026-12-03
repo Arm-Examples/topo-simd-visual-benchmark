@@ -57,9 +57,20 @@ x-topo:
 
     Perfect for demonstrating to non-technical audiences the concrete benefits
     of SIMD optimizations, with visual results and quantified speedups.
-
-  features:
-    - "SVE"
+    
+  requirements:
+    - description: "Requires an Arm64 target."
+      expression: 'target.arch == "aarch64"'
+    - description: "Requires floating-point, NEON and FP16 arithmetic."
+      expression: >-
+        ["fp", "asimd", "fphp", "asimdhp", "asimdfhm"].all(
+          feature, feature in target.cpu_features)
+    - description: "Requires NEON dot-product and BF16 support."
+      expression: >-
+        ["asimddp", "bf16"].all(feature, feature in target.cpu_features)
+    - description: "Requires SVE and SVE2."
+      expression: >-
+        ["sve", "sve2"].all(feature, feature in target.cpu_features)
 
   deployment_success_message: |
     The SIMD Visual Benchmark has been successfully deployed. You can access the dashboard at http://${TOPO_TARGET_HOSTNAME?:<ip address of target>}:8095.
