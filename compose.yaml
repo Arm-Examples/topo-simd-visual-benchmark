@@ -58,8 +58,11 @@ x-topo:
     Perfect for demonstrating to non-technical audiences the concrete benefits
     of SIMD optimizations, with visual results and quantified speedups.
 
-  features:
-    - "SVE"
+  requirements:
+    - description: At least one processor supports SVE
+      expression: >-
+        facts["target.cpu"].exists(key,
+          key.endsWith(".features.sve") && facts["target.cpu"][key] == true)
 
   deployment_success_message: |
     The SIMD Visual Benchmark has been successfully deployed. You can access the dashboard at http://${TOPO_TARGET_HOSTNAME?:<ip address of target>}:8095.
