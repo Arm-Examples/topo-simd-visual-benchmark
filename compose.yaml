@@ -59,10 +59,15 @@ x-topo:
     of SIMD optimizations, with visual results and quantified speedups.
 
   requirements:
-    - description: At least one processor supports SVE
+    - description: "Requires an AArch64 target."
       expression: >-
         facts["target.cpu"].exists(key,
-          key.endsWith(".features.sve") && facts["target.cpu"][key] == true)
+          key.endsWith(".architecture") && facts["target.cpu"][key] == "aarch64")
+    - description: "At least one processor supports SVE or NEON."
+      expression: >-
+        facts["target.cpu"].exists(key,
+          (key.endsWith(".features.sve") || key.endsWith(".features.asimd")) &&
+          facts["target.cpu"][key] == true)
 
   deployment_success_message: |
     The SIMD Visual Benchmark has been successfully deployed. You can access the dashboard at http://${TOPO_TARGET_HOSTNAME?:<ip address of target>}:8095.
