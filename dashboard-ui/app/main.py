@@ -21,9 +21,11 @@ TIMEOUT = float(os.getenv("PROCESSOR_CLIENT_TIMEOUT_S", "30"))
 
 BACKENDS = [
     ("scalar", SCALAR_URL),
-    ("neon", NEON_URL),
-    ("sve", SVE_URL),
 ]
+if os.getenv("USE_NEON", "0") == "1":
+    BACKENDS.append(("neon", NEON_URL))
+if os.getenv("USE_SVE", "0") == "1":
+    BACKENDS.append(("sve", SVE_URL))
 BACKEND_NAMES = [name for name, _ in BACKENDS]
 
 
@@ -74,7 +76,7 @@ async def backends_status():
 @app.post("/api/process")
 async def process_all(request: Request):
     """
-    Process the same workload on all three backends in parallel
+    Process the same workload on enabled backends
     and return comparative results
     """
     body = await request.json()

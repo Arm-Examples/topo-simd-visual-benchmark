@@ -77,6 +77,7 @@
         </div>
 
         <!-- NEON Column -->
+        {% if "neon" in backends %}
         <div class="result-column neon-column">
           <div class="column-header neon">
             <h2>NEON (128-bit SIMD)</h2>
@@ -111,6 +112,8 @@
         </div>
 
         <!-- SVE Column -->
+        {% endif %}
+        {% if "sve" in backends %}
         <div class="result-column sve-column">
           <div class="column-header sve">
             <h2>SVE (Scalable Vector)</h2>
@@ -143,6 +146,7 @@
             <div class="progress-fill" id="sve-progress"></div>
           </div>
         </div>
+        {% endif %}
       </div>
 
       <div class="explanation">

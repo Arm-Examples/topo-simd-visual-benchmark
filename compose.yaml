@@ -12,6 +12,8 @@ services:
 
   processor-neon:
     platform: linux/arm64
+    deploy:
+      replicas: ${USE_NEON:-0}
     build:
       context: ./processor-runtime
       target: app
@@ -23,6 +25,8 @@ services:
 
   processor-sve:
     platform: linux/arm64
+    deploy:
+      replicas: ${USE_SVE:-0}
     build:
       context: ./processor-runtime
       target: app
@@ -36,10 +40,11 @@ services:
     platform: linux/arm64
     build:
       context: ./dashboard-ui
+    environment:
+      USE_NEON: ${USE_NEON:-0}
+      USE_SVE: ${USE_SVE:-0}
     depends_on:
       - processor-scalar
-      - processor-neon
-      - processor-sve
     ports:
       - "8095:8080"
 
@@ -59,15 +64,20 @@ x-topo:
     of SIMD optimizations, with visual results and quantified speedups.
 
   requirements:
-    - description: "Requires an AArch64 target."
-      expression: >-
-        facts["target.cpu"].exists(key,
-          key.endsWith(".architecture") && facts["target.cpu"][key] == "aarch64")
     - description: "At least one processor supports SVE or NEON."
       expression: >-
-        facts["target.cpu"].exists(key,
-          (key.endsWith(".features.sve") || key.endsWith(".features.asimd")) &&
-          facts["target.cpu"][key] == true)
+        target.cpu.exists(cpu,
+          "sve" in cpu.features || "asimd" in cpu.features)
+
+  parameters:
+    USE_NEON:
+      description: "Run the NEON processor: 1 if NEON is present, otherwise 0."
+      source: >-
+        target.cpu.exists(cpu, "asimd" in cpu.features) ? 1 : 0
+    USE_SVE:
+      description: "Run the SVE processor: 1 if SVE is present, otherwise 0."
+      source: >-
+        target.cpu.exists(cpu, "sve" in cpu.features) ? 1 : 0
 
   deployment_success_message: |
     The SIMD Visual Benchmark has been successfully deployed. You can access the dashboard at http://${TOPO_TARGET_HOSTNAME?:<ip address of target>}:8095.
