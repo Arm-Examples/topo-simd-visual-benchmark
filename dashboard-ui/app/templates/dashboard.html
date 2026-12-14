@@ -77,17 +77,19 @@
         </div>
 
         <!-- NEON Column -->
-        {% if "neon" in backends %}
-        <div class="result-column neon-column">
+        <div class="result-column neon-column{% if 'neon' not in backends %} backend-disabled{% endif %}">
           <div class="column-header neon">
             <h2>NEON (128-bit SIMD)</h2>
             <div class="column-header-row">
               <span class="build-info" id="neon-build-info"
                 ><code>armv8.4-a+fp16+bf16+simd+fp16fml+dotprod</code></span
               >
-              <span class="backend-status" id="neon-status"></span>
+              <span class="backend-status" id="neon-status">{% if "neon" not in backends %}Unavailable{% endif %}</span>
             </div>
           </div>
+          {% if "neon" not in backends %}
+          <p class="backend-explanation">Not enabled for this target. Requires NEON with FP16 arithmetic support.</p>
+          {% else %}
           <div class="metrics">
             <div class="metric">
               <span class="metric-label">Processing Time:</span>
@@ -109,21 +111,23 @@
           <div class="progress-bar">
             <div class="progress-fill" id="neon-progress"></div>
           </div>
+          {% endif %}
         </div>
 
         <!-- SVE Column -->
-        {% endif %}
-        {% if "sve" in backends %}
-        <div class="result-column sve-column">
+        <div class="result-column sve-column{% if 'sve' not in backends %} backend-disabled{% endif %}">
           <div class="column-header sve">
             <h2>SVE (Scalable Vector)</h2>
             <div class="column-header-row">
               <span class="build-info" id="sve-build-info"
                 ><code>armv8.4-a+fp16+bf16+simd+fp16fml+dotprod+sve+sve2</code></span
               >
-              <span class="backend-status" id="sve-status"></span>
+              <span class="backend-status" id="sve-status">{% if "sve" not in backends %}Unavailable{% endif %}</span>
             </div>
           </div>
+          {% if "sve" not in backends %}
+          <p class="backend-explanation">Not enabled for this target. Requires Scalable Vector Extension (SVE) support.</p>
+          {% else %}
           <div class="metrics">
             <div class="metric">
               <span class="metric-label">Processing Time:</span>
@@ -145,8 +149,8 @@
           <div class="progress-bar">
             <div class="progress-fill" id="sve-progress"></div>
           </div>
+          {% endif %}
         </div>
-        {% endif %}
       </div>
 
       <div class="explanation">
