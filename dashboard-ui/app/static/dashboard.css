@@ -126,6 +126,21 @@ select {
     border: 2px solid var(--border-color);
 }
 
+.backend-disabled {
+    filter: grayscale(1);
+    color: var(--text-secondary);
+}
+
+.backend-explanation {
+    padding: 24px 18px;
+    line-height: 1.5;
+    text-align: center;
+}
+
+.backend-disabled .build-info {
+    display: none;
+}
+
 .column-header {
     padding: 10px 14px;
     text-align: center;

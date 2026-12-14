@@ -36,6 +36,9 @@ services:
     platform: linux/arm64
     build:
       context: ./dashboard-ui
+    environment:
+      USE_NEON: "${USE_NEON:-false}"
+      USE_SVE: "${USE_SVE:-false}"
     depends_on:
       - processor-scalar
       - processor-neon
@@ -58,8 +61,23 @@ x-topo:
     Perfect for demonstrating to non-technical audiences the concrete benefits
     of SIMD optimizations, with visual results and quantified speedups.
 
-  features:
-    - "SVE"
+  requirements:
+    - description: "At least one processor supports SVE or NEON FP16 arithmetic."
+      expression: >-
+        target.cpu.exists(cpu,
+          "sve" in cpu.features ||
+          ("asimd" in cpu.features && "asimdhp" in cpu.features))
+
+  parameters:
+    USE_NEON:
+      description: "Use the NEON processor in the dashboard when NEON FP16 arithmetic is supported."
+      source: >-
+        target.cpu.exists(cpu,
+          "asimd" in cpu.features && "asimdhp" in cpu.features)
+    USE_SVE:
+      description: "Use the SVE processor in the dashboard when SVE is present."
+      source: >-
+        target.cpu.exists(cpu, "sve" in cpu.features)
 
   deployment_success_message: |
     The SIMD Visual Benchmark has been successfully deployed. You can access the dashboard at http://${TOPO_TARGET_HOSTNAME?:<ip address of target>}:8095.
