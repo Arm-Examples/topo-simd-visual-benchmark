@@ -22,9 +22,9 @@ TIMEOUT = float(os.getenv("PROCESSOR_CLIENT_TIMEOUT_S", "30"))
 BACKENDS = [
     ("scalar", SCALAR_URL),
 ]
-if os.getenv("USE_NEON", "0") == "1":
+if os.getenv("USE_NEON", "false").lower() == "true":
     BACKENDS.append(("neon", NEON_URL))
-if os.getenv("USE_SVE", "0") == "1":
+if os.getenv("USE_SVE", "false").lower() == "true":
     BACKENDS.append(("sve", SVE_URL))
 BACKEND_NAMES = [name for name, _ in BACKENDS]
 
