@@ -62,16 +62,18 @@ x-topo:
     of SIMD optimizations, with visual results and quantified speedups.
 
   requirements:
-    - description: "At least one processor supports SVE or NEON."
+    - description: "At least one processor supports SVE or NEON FP16 arithmetic."
       expression: >-
         target.cpu.exists(cpu,
-          "sve" in cpu.features || "asimd" in cpu.features)
+          "sve" in cpu.features ||
+          ("asimd" in cpu.features && "asimdhp" in cpu.features))
 
   parameters:
     USE_NEON:
-      description: "Use the NEON processor in the dashboard when NEON is present."
+      description: "Use the NEON processor in the dashboard when NEON FP16 arithmetic is supported."
       source: >-
-        target.cpu.exists(cpu, "asimd" in cpu.features)
+        target.cpu.exists(cpu,
+          "asimd" in cpu.features && "asimdhp" in cpu.features)
     USE_SVE:
       description: "Use the SVE processor in the dashboard when SVE is present."
       source: >-
