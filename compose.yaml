@@ -63,7 +63,7 @@ x-topo:
 
   requirements:
     - description: "At least one processor supports SVE or NEON FP16 arithmetic."
-      expression: >-
+      condition: >-
         {{ target.cpu.exists(cpu,
           "sve" in cpu.features ||
           ("asimd" in cpu.features && "asimdhp" in cpu.features)) }}
